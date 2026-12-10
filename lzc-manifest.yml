@@ -28,20 +28,17 @@ application:
     - id: web
       title: "Remote Control"
       path: /web
-
 services:
   kubedesk:
     # upstream: ghcr.io/suka233/kubedesk-server:0.1.4
-    image: ghcr.1ms.run/suka233/kubedesk-server:0.1.4
+    image: registry.lazycat.cloud/czyt/suka233/kubedesk-server:eb1be474cc36463d
     # 镜像 ENTRYPOINT 已经是 kubedesk-server，这里只追加参数（command 必须是字符串）。
     # --admin-allowlist 放宽为全网：请求经懒猫网关转发后来源地址不一定是私网，
     # 若沿用默认私网白名单，管理后台会只剩扫码登录，网页后台将无法使用。
     # --trusted-proxies 保持默认（只信任 127/8、::1），不采信网关传来的
     # X-Forwarded-For，避免真实客户端 IP 绕过白名单反而丢掉管理权限。
     command: >-
-      --data-dir /data --http-listen 0.0.0.0:8080 --web-root /opt/web
-      --public-url https://{{ .S.AppDomain }}
-      --admin-allowlist 0.0.0.0/0,::/0
+      --data-dir /data --http-listen 0.0.0.0:8080 --web-root /opt/web --public-url https://{{ .S.AppDomain }} --admin-allowlist 0.0.0.0/0,::/0
     environment:
       # 首次启动自动创建管理员（admin:密码），仅在库中还没有用户时生效
       - KD_BOOTSTRAP_ADMIN=admin:{{ .U.admin_credential }}
@@ -64,7 +61,6 @@ services:
       retries: 3
       start_period: 20s
     mem_limit: 1g
-
 usage: |
   KubeDesk 是一个自托管的远程桌面服务器，端到端加密，自带网页管理后台与网页控制端。
 
