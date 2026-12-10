@@ -1,0 +1,57 @@
+package: community.lazycat.app.kubedesk
+version: 0.1.4
+name: KubeDesk
+description: "Self-hosted remote desktop server with end-to-end encrypted sessions, a browser admin console, a web controller, device registration and connection plans."
+min_os_version: 1.5.0
+homepage: https://github.com/suka233/kubedesk
+author: suka233
+license: Apache-2.0
+
+permissions:
+  required:
+    - net.internet
+
+locales:
+  zh:
+    name: "KubeDesk"
+    description: "自托管的远程桌面服务器，端到端加密，自带网页管理后台、网页控制端、设备注册与连接计划。"
+    usage: |
+      首次打开应用会进入管理后台，用部署时生成的管理密码登录。
+
+      说明：
+      - 管理后台用于创建管理员、登记被控设备、生成连接计划与访客链接。
+      - 网页控制端用于在浏览器里直接操作被控设备；访客通过链接打开，
+        链接对应的是访客专属的连接入口，不需要再登录一次。
+      - 数据（设备、计划、会话记录）保存在应用数据目录，升级不会丢失。
+      - 客户端通过 WebSocket 接入，首次连接会先尝试 QUIC，约 3 秒后自动
+        回退到 WebSocket，属于正常现象。
+      - 本应用为社区打包版本，上游为 github.com/suka233/kubedesk（Apache-2.0）。
+    entries:
+      admin:
+        title: "管理后台"
+      web:
+        title: "远程控制"
+  en:
+    name: "KubeDesk"
+    description: "Self-hosted remote desktop server with end-to-end encrypted sessions, a browser admin console, a web controller, device registration and connection plans."
+    usage: |
+      The first visit lands on the admin console, where you sign in with the
+      admin password generated during deployment.
+
+      Notes:
+      - The admin console is where you create administrators, register
+        controlled devices, and set up connection plans and guest links.
+      - The web controller drives a controlled device straight from the
+        browser. Guests open the shared link and get their own connection
+        entry, so they do not need to sign in again.
+      - Devices, plans and session history live in the application data
+        directory and survive upgrades.
+      - Clients connect over WebSocket. The first connection tries QUIC first
+        and falls back to WebSocket after roughly three seconds; this is
+        expected.
+      - Community packaging of github.com/suka233/kubedesk (Apache-2.0).
+    entries:
+      admin:
+        title: "Admin Console"
+      web:
+        title: "Remote Control"

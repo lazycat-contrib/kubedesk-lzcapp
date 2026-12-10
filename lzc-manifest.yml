@@ -1,0 +1,85 @@
+application:
+  subdomain: kubedesk
+  # KubeDesk 自带完整鉴权（管理员密码 + 访客连接码），访客链接还要能被懒猫体系外
+  # 的人直接打开，原生客户端也要直连 /.well-known、/api、/kd/ws，因此整站交给
+  # 应用自己鉴权，不再套一层懒猫登录。
+  public_path: [/]
+  upstreams:
+    - location: /
+      backend: http://kubedesk:8080/
+      # 客户端通过 WebSocket 接入，网关转发后需要修正头的大小写
+      fix_websocket_header: true
+  # 上游根路径没有内容，直接打开应用会看到 404；把根路径跳到管理后台。
+  injects:
+    - id: root-redirect-to-admin
+      on: response
+      auth_required: false
+      when:
+        - /
+      do: |
+        if (ctx.status === 404) {
+          ctx.response.send(302, "", { location: "/admin" });
+          return;
+        }
+  entries:
+    - id: admin
+      title: "Admin Console"
+      path: /admin
+    - id: web
+      title: "Remote Control"
+      path: /web
+
+services:
+  kubedesk:
+    # upstream: ghcr.io/suka233/kubedesk-server:0.1.4
+    image: ghcr.1ms.run/suka233/kubedesk-server:0.1.4
+    # 镜像 ENTRYPOINT 已经是 kubedesk-server，这里只追加参数（command 必须是字符串）。
+    # --admin-allowlist 放宽为全网：请求经懒猫网关转发后来源地址不一定是私网，
+    # 若沿用默认私网白名单，管理后台会只剩扫码登录，网页后台将无法使用。
+    # --trusted-proxies 保持默认（只信任 127/8、::1），不采信网关传来的
+    # X-Forwarded-For，避免真实客户端 IP 绕过白名单反而丢掉管理权限。
+    command: >-
+      --data-dir /data --http-listen 0.0.0.0:8080 --web-root /opt/web
+      --public-url https://{{ .S.AppDomain }}
+      --admin-allowlist 0.0.0.0/0,::/0
+    environment:
+      # 首次启动自动创建管理员（admin:密码），仅在库中还没有用户时生效
+      - KD_BOOTSTRAP_ADMIN=admin:{{ .U.admin_credential }}
+    # 镜像以 UID 65532 运行，挂载的数据目录要先交给该身份才能写入
+    setup_script: |
+      mkdir -p /lzcapp/var/kubedesk
+      chown -R 65532:65532 /lzcapp/var/kubedesk
+    binds:
+      - /lzcapp/var/kubedesk:/data
+    # 镜像里只有 ca-certificates，没有 curl/wget/nc；用 bash 的 /dev/tcp 探测
+    # /healthz（返回 200 与 "ok"）。全部用 bash 内建命令，不依赖 grep 等外部程序。
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - 'exec 3<>/dev/tcp/127.0.0.1/8080 || exit 1; printf "GET /healthz HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n" >&3; IFS= read -r line <&3; [[ $line == *" 200 "* ]]'
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    mem_limit: 1g
+
+usage: |
+  KubeDesk 是一个自托管的远程桌面服务器，端到端加密，自带网页管理后台与网页控制端。
+
+  首次使用：
+  1. 打开应用会进入管理后台，输入部署向导里生成的管理密码。
+     管理密码在部署向导中生成并显示，请先记下来，之后可在应用配置中查看。
+  2. 登录后登记被控设备、创建连接计划，并复制访客链接分享给需要远程控制的人。
+  3. 被控端在浏览器里打开链接即可连接，不需要再登录一次。
+
+  关于连接方式：
+  - 客户端优先尝试 QUIC。本应用只经懒猫网关转发 HTTP/WebSocket，没有对外发布
+    UDP 端口，所以首次连接会在约 3 秒后自动回退到 WebSocket；之后同一目标会
+    直接使用 WebSocket，属于正常现象。
+  - 网页控制端必须在浏览器新窗口或新标签页打开，上游响应头禁止被嵌入 iframe。
+
+  数据保存在应用数据目录，升级不会丢失。
+
+  本应用为社区打包版本，上游为 github.com/suka233/kubedesk（Apache-2.0）。

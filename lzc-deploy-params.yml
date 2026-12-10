@@ -1,0 +1,13 @@
+params:
+  - id: admin_credential
+    type: secret
+    name: "Admin Password"
+    description: "Password for the built-in administrator account named admin. Used to sign in to the admin console the first time."
+    default_value: "$random(len=32)"
+    optional: false
+
+locales:
+  zh:
+    admin_credential:
+      name: "管理密码"
+      description: "内置管理员账号 admin 的登录密码，首次进入管理后台时使用。请妥善保管。"
