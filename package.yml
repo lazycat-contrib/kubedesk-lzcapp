@@ -1,16 +1,14 @@
 package: community.lazycat.app.kubedesk
-version: 0.1.4
+version: 0.2.1
 name: KubeDesk
 description: "Self-hosted remote desktop server with end-to-end encrypted sessions, a browser admin console, a web controller, device registration and connection plans."
 min_os_version: 1.5.0
 homepage: https://github.com/suka233/kubedesk
 author: suka233
 license: Apache-2.0
-
 permissions:
   required:
     - net.internet
-
 locales:
   zh:
     name: "KubeDesk"
