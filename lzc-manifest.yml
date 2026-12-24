@@ -30,8 +30,8 @@ application:
       path: /web
 services:
   kubedesk:
-    # upstream: ghcr.io/suka233/kubedesk-server:0.2.1
-    image: registry.lazycat.cloud/czyt/suka233/kubedesk-server:577cd87a7a224e84
+    # upstream: ghcr.io/suka233/kubedesk-server:0.4.0
+    image: registry.lazycat.cloud/czyt/suka233/kubedesk-server:331631ad4497f9ae
     # 镜像 ENTRYPOINT 已经是 kubedesk-server，这里只追加参数（command 必须是字符串）。
     # --admin-allowlist 放宽为全网：请求经懒猫网关转发后来源地址不一定是私网，
     # 若沿用默认私网白名单，管理后台会只剩扫码登录，网页后台将无法使用。
